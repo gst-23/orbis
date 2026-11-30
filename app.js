@@ -509,13 +509,23 @@ async function initializeData(){
   try{
     if(!window.supabase?.createClient)throw Error('Libreria Supabase non disponibile. Controlla la connessione a Internet.');
     if(!state.client){
-      state.client=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.publishableKey,{auth:{persistSession:false,autoRefreshToken:false}});
+    state.client=window.supabase.createClient(
+  CONFIG.supabaseUrl,
+  CONFIG.publishableKey,
+  {
+    db: { schema: 'orbis' },
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false
+    }
+  }
+);
     }
     state.events=await getCloudEvents();
     state.mode='cloud';setBanner('');render();
     if(!state.channel){
       state.channel=state.client.channel('orbis-live-events')
-        .on('postgres_changes',{event:'*',schema:'public',table:'orbis_events'},()=>cloudRefresh({silent:true}))
+       .on('postgres_changes',{event:'*',schema:'orbis',table:'orbis_events'},()=>cloudRefresh({silent:true}))
         .subscribe();
     }
   }catch(err){
